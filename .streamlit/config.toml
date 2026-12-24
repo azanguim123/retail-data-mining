@@ -1,0 +1,6 @@
+# Chart colours shared with the matplotlib figures of the reports (blue, red, gray).
+[theme.light]
+chartCategoricalColors = ["#257de0", "#ec4647", "#8c8c8c"]
+
+[theme.dark]
+chartCategoricalColors = ["#4a96ee", "#f06263", "#a6a6a6"]

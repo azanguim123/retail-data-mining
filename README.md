@@ -11,6 +11,7 @@ the same real dataset as my [sales-analytics-dashboard](https://github.com/azang
 | 2 – Segmentation | Which groups of customers should marketing treat differently? | RFM features → k-means from scratch (k-means++) → silhouette, stability (ARI), comparison with RFM scores |
 | 3 – Classification | Can we predict which customers will order again in the next 6 months? | Point-in-time features → CART decision tree from scratch → stratified CV, temporal validation, baselines, sklearn benchmarks, positive control |
 | 4 – Real data | Does the same pipeline find signal in real transactions? | Steps 1–3 re-run on **UCI Online Retail II** (1 M order lines, 2009–2011) |
+| 5 – Interactive app | Can someone explore the results without running code? | **Streamlit** explorer over the committed reports (section *Interactive app* below) |
 
 ### Overall conclusion
 
@@ -211,6 +212,36 @@ redistributed in this repository.*
 
 ---
 
+## 🖥️ Interactive app (Streamlit)
+
+`streamlit_app.py` lets anyone browse the results of steps 1–4 for both datasets, with no download and no
+retraining: it reads only the CSV/JSON reports committed in `reports/`.
+
+| View | What you can do |
+|---|---|
+| Market basket | pick any frequent product (or sub-category) and see what is bought with it: orders with both, expected count, lift, q-value; filter the association rules by lift and confidence |
+| Customer segments | customers vs revenue share per segment, silhouette by k, segment profiles with suggested actions, customer lookup by ID or segment |
+| Repeat purchase | test AUC of the tree, the baselines and the sklearn models, CV AUC by depth, feature importance, the tree's rules |
+
+The dataset and view are kept in the URL (`?dataset=Superstore&section=Customer+segments`), so a link opens
+the same view. The Superstore views carry a note that this dataset is the "no signal" control.
+
+```bash
+streamlit run streamlit_app.py
+```
+
+<p align="center">
+  <img src="reports/figures/app_basket.png" width="820"/>
+</p>
+<p align="center">
+  <img src="reports/figures/app_segments.png" width="820"/>
+</p>
+
+To put it online: on [Streamlit Community Cloud](https://share.streamlit.io), choose *Create app* → this
+repository, branch `main`, file `streamlit_app.py`. `requirements.txt` already lists everything it needs.
+
+---
+
 ## 🧠 Concepts
 
 | Metric | Meaning |
@@ -248,14 +279,17 @@ retail-data-mining/
 │   ├── classification.py        # point-in-time dataset, CART tree, metrics, ROC AUC, stratified CV
 │   ├── run_classification.py    # step 3: CV, temporal test, baselines, benchmarks, positive control
 │   ├── datasets.py              # loaders + cleaning (Superstore, Online Retail II download)
-│   └── run_online_retail.py     # step 4: steps 1-3 on Online Retail II
+│   ├── run_online_retail.py     # step 4: steps 1-3 on Online Retail II
+│   └── app_data.py              # step 5: loads the committed reports for the app (no Streamlit import)
 ├── reports/
 │   ├── frequent_itemsets.csv, association_rules.csv, pair_tests.csv
 │   ├── customer_segments.csv, segment_profiles.csv, choose_k.csv
 │   ├── classification_cv.csv, classification_test.csv, decision_tree_rules.txt
-│   ├── online_retail/           # step 4 reports, summary.json and figures
+│   ├── online_retail/           # step 4 reports, product names, summary.json and figures
 │   └── figures/
-├── tests/                       # Apriori vs brute force, χ², BH, k-means, silhouette/ARI, tree = sklearn, AUC, leakage
+├── streamlit_app.py             # step 5: interactive explorer
+├── .streamlit/config.toml       # chart colours of the app (same as the figures)
+├── tests/                       # Apriori vs brute force, χ², BH, k-means, silhouette/ARI, tree = sklearn, AUC, leakage, app views (AppTest)
 └── requirements.txt
 ```
 
@@ -269,6 +303,7 @@ python src/run_basket.py         # step 1
 python src/run_segmentation.py   # step 2
 python src/run_classification.py # step 3
 python src/run_online_retail.py  # step 4 (downloads 45 MB on first run, ~1 min)
+streamlit run streamlit_app.py   # step 5: interactive explorer
 pytest -q
 ```
 
@@ -278,6 +313,8 @@ pytest -q
 - [x] Step 2 – Customer segmentation: RFM features + k-means from scratch, silhouette, stability, segment actions
 - [x] Step 3 – Classification: repeat-purchase prediction with a decision tree from scratch, CV, temporal validation, positive control
 - [x] Step 4 – Same pipeline on real transactions (UCI Online Retail II): strong rules, clear segments, AUC 0.76–0.78
+- [x] Step 5 – Streamlit explorer of the results (both datasets, shareable URLs, tested with AppTest)
+- [ ] Deploy the app on Streamlit Community Cloud and link it here
 
 ---
 

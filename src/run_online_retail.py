@@ -77,6 +77,9 @@ def basket_step(df: pd.DataFrame, names: pd.Series) -> dict:
     tests = basket.pair_tests(transactions, frequent_items)
     rules.round(5).to_csv(OUT / "association_rules.csv", index=False)
     tests.round(6).to_csv(OUT / "pair_tests_frequent_items.csv", index=False)
+    # product names of the frequent items, for the Streamlit app
+    (names.reindex(sorted(frequent_items)).str.title().rename("name").rename_axis("item")
+     .to_csv(OUT / "item_names.csv"))
 
     # one rule per itemset (the direction with the higher confidence) for the chart
     rules["itemset"] = [frozenset(a.split(", ") + c.split(", ")) for a, c in zip(rules.antecedent, rules.consequent)]
