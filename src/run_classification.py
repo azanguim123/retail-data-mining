@@ -66,9 +66,13 @@ def plot_cv(cv: pd.DataFrame, chosen: int, path: Path) -> None:
     plt.close(fig)
 
 
-def plot_test_auc(results: pd.DataFrame, control_auc: float, path: Path) -> None:
+def plot_test_auc(results: pd.DataFrame, control_auc, path: Path,
+                  title: str = "Repeat purchase is not predictable from past behaviour\n"
+                               "– yet the same pipeline recovers a real signal (black, positive control)",
+                  xlabel: str = "ROC AUC on the 2018 test cohort (0.5 = chance, 1 = perfect)") -> None:
     data = results[["model", "roc_auc"]].copy()
-    data.loc[len(data)] = ["Positive control (synthetic label)", control_auc]
+    if control_auc is not None:
+        data.loc[len(data)] = ["Positive control (synthetic label)", control_auc]
     data = data.iloc[::-1]
     colors = [BLUE if not m.startswith("Positive") else INK for m in data.model]
     fig, ax = plt.subplots(figsize=(8.5, 4.2))
@@ -79,9 +83,8 @@ def plot_test_auc(results: pd.DataFrame, control_auc: float, path: Path) -> None
     ax.text(0.51, -0.75, "chance", fontsize=8.5, color=INK_2, va="center")
     ax.set_ylim(-1, len(data) - 0.5)
     ax.set_xlim(0, 1.05)
-    ax.set_xlabel("ROC AUC on the 2018 test cohort (0.5 = chance, 1 = perfect)")
-    fig.suptitle("Repeat purchase is not predictable from past behaviour\n"
-                 "– yet the same pipeline recovers a real signal (black, positive control)",
+    ax.set_xlabel(xlabel)
+    fig.suptitle(title,
                  x=0.01, ha="left", fontsize=11, fontweight="bold")
     _clean(ax)
     fig.tight_layout()

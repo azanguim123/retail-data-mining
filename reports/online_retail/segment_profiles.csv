@@ -1,0 +1,5 @@
+segment,customers,share_customers,recency_median,frequency_median,monetary_median,revenue_share
+Champions,1180,0.2016,16.0,13.0,4907.595,0.7329
+Recent active,1247,0.2131,24.0,3.0,716.35,0.0612
+Fading,1457,0.249,181.0,5.0,1456.66,0.1692
+Lost / low value,1968,0.3363,401.0,1.0,276.64,0.0366

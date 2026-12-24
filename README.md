@@ -10,14 +10,20 @@ the same real dataset as my [sales-analytics-dashboard](https://github.com/azang
 | 1 – Market basket | Which sub-categories are bought together? Can that drive cross-selling? | Apriori from scratch → association rules → χ² test per pair + Benjamini–Hochberg correction |
 | 2 – Segmentation | Which groups of customers should marketing treat differently? | RFM features → k-means from scratch (k-means++) → silhouette, stability (ARI), comparison with RFM scores |
 | 3 – Classification | Can we predict which customers will order again in the next 6 months? | Point-in-time features → CART decision tree from scratch → stratified CV, temporal validation, baselines, sklearn benchmarks, positive control |
+| 4 – Real data | Does the same pipeline find signal in real transactions? | Steps 1–3 re-run on **UCI Online Retail II** (1 M order lines, 2009–2011) |
 
 ### Overall conclusion
 
-The three analyses agree: in this dataset **purchases behave as if they were random** – sub-categories are
-bought independently (step 1), customers form a continuum rather than clear groups (step 2), and past behaviour
-does not predict the next purchase (step 3, AUC ≈ 0.5 for every model, while the same pipeline finds a planted
-signal with AUC 0.88). The Superstore sample is most likely synthetic. The methods, tests and safeguards are
-the deliverable here; applied to real transaction data they would show whether there is signal to exploit.
+| Same pipeline on… | Superstore (steps 1–3) | Online Retail II – real data (step 4) |
+|---|---|---|
+| Association rules | max lift 1.20, **no positive pair significant** | max lift **24.4**, 150 product pairs with lift > 10 |
+| Segmentation | silhouette 0.25 (continuum) | silhouette 0.37, local peak at k = 4; top segment = **73 % of revenue** |
+| Repeat-purchase prediction | AUC ≈ 0.50 for every model | AUC **0.76–0.78** for every model |
+
+On Superstore, **purchases behave as if they were random**: the sample is most likely synthetic, and the
+safeguards (significance tests, positive control) stop the pipeline from reporting patterns that are not there.
+On real transactions, the **same code** finds strong, interpretable patterns. Both results matter: the pipeline
+reports signal when it exists and does not invent it when it does not.
 
 The algorithms are written from scratch (NumPy / pandas only) and tested against brute force and hand-computed values.
 
@@ -137,6 +143,74 @@ The tree depth is chosen by 5-fold stratified cross-validation on the training c
 
 ---
 
+## 🌍 Step 4 – The same pipeline on real transactions (Online Retail II)
+
+[Online Retail II](https://archive.ics.uci.edu/dataset/502/online+retail+ii) contains all transactions of a
+UK online gift-ware retailer (many customers are wholesalers) from 01.12.2009 to 09.12.2011.
+
+**Cleaning** (`src/datasets.py`, every rule logged and unit-tested)
+
+| Rule | Rows removed |
+|---|---|
+| Duplicate rows (the two Excel sheets overlap in December 2010) | 34,335 |
+| Cancellations (invoice starting with "C") | 19,104 |
+| Quantity ≤ 0 or price ≤ 0 | 6,019 |
+| Non-product codes (postage, bank charges, manual adjustments, vouchers) | 4,575 |
+| **Clean order lines** | **1,003,338** (39,516 orders, 4,724 products) |
+
+Lines without a customer id (226,761) are kept for basket analysis and left out of the customer analyses
+(5,852 customers).
+
+**1 · Market basket (product level)** – support ≥ 2 % (≈ 790 orders), confidence ≥ 30 %: 266 frequent
+products, 101 rules, lift 3.0–24.4. The strongest rules are **colour or design variants of the same product**
+bought together: Regency teacups (pink → green: confidence 84 %, lift 24), Bakelike alarm clocks, Dolly Girl /
+Spaceboy lunch boxes, Charlotte bags, ceramic trinket boxes.
+→ *Action:* sell these as sets ("complete the collection") and show the sister variants on the product page.
+
+*Caveat:* 95 % of pairs of frequent products are "significant" under the χ² test, with a median lift of 2.5.
+The test assumes all baskets are alike, but wholesale orders contain dozens of products, so almost everything
+co-occurs more than in an "average" basket. With such data, rank by lift and confidence rather than by p-value.
+
+**2 · Segmentation (RFM + k-means, k = 4)** – silhouette 0.37 (local peak at k = 4), stable (ARI ≥ 0.99):
+
+| Segment | Customers | Median recency | Median orders | Median sales | Revenue share |
+|---|---|---|---|---|---|
+| **Champions** | 1,180 (20 %) | 16 days | 13 | £4,908 | **73 %** |
+| **Recent active** | 1,247 (21 %) | 24 days | 3 | £716 | 6 % |
+| **Fading** | 1,457 (25 %) | 181 days | 5 | £1,457 | 17 % |
+| **Lost / low value** | 1,968 (34 %) | 401 days | 1 | £277 | 4 % |
+
+→ A fifth of the customers make three quarters of the revenue: protect the Champions (account management,
+volume pricing) and turn the many one-off "Recent active" buyers into repeat customers.
+
+**3 · Repeat purchase in Sep–Nov (pre-Christmas season)** – train: customers known at 31.08.2010 (58 % ordered
+in Sep–Nov 2010); test: customers known at 31.08.2011 (43 % ordered in Sep–Nov 2011).
+
+| Model | ROC AUC | Balanced accuracy |
+|---|---|---|
+| Baseline: majority class | 0.50 | 0.50 |
+| Baseline: ordered in the last 90 days | 0.76 | 0.69 |
+| Decision tree (from scratch, depth 4 chosen by CV) | 0.76 | 0.67 |
+| Logistic regression (sklearn) | 0.77 | 0.69 |
+| Random forest (sklearn) | **0.78** | 0.68 |
+| Gradient boosting (sklearn) | 0.76 | 0.68 |
+
+→ Real signal: every model clearly beats chance. Most of it is **recent activity** (orders in the last 180 days
+carry 61 % of the tree's importance): a one-line rule "ordered in the last 90 days" is almost as good as the
+models, which is a useful, explainable baseline for a marketing team.
+
+<p align="center">
+  <img src="reports/online_retail/figures/top_rules.png" width="820"/>
+  <img src="reports/online_retail/figures/segment_profiles.png" width="900"/>
+  <img src="reports/online_retail/figures/classification_test_auc.png" width="680"/>
+</p>
+
+*Data: Chen, D. (2012). Online Retail II [Dataset]. UCI Machine Learning Repository,
+https://doi.org/10.24432/C5CG6D – licensed under CC BY 4.0. The data is downloaded by the script and not
+redistributed in this repository.*
+
+---
+
 ## 🧠 Concepts
 
 | Metric | Meaning |
@@ -172,11 +246,14 @@ retail-data-mining/
 │   ├── segmentation.py          # RFM, k-means++, silhouette, ARI, segment profiles and names
 │   ├── run_segmentation.py      # step 2: writes reports/ and figures
 │   ├── classification.py        # point-in-time dataset, CART tree, metrics, ROC AUC, stratified CV
-│   └── run_classification.py    # step 3: CV, temporal test, baselines, benchmarks, positive control
+│   ├── run_classification.py    # step 3: CV, temporal test, baselines, benchmarks, positive control
+│   ├── datasets.py              # loaders + cleaning (Superstore, Online Retail II download)
+│   └── run_online_retail.py     # step 4: steps 1-3 on Online Retail II
 ├── reports/
 │   ├── frequent_itemsets.csv, association_rules.csv, pair_tests.csv
 │   ├── customer_segments.csv, segment_profiles.csv, choose_k.csv
 │   ├── classification_cv.csv, classification_test.csv, decision_tree_rules.txt
+│   ├── online_retail/           # step 4 reports, summary.json and figures
 │   └── figures/
 ├── tests/                       # Apriori vs brute force, χ², BH, k-means, silhouette/ARI, tree = sklearn, AUC, leakage
 └── requirements.txt
@@ -191,6 +268,7 @@ pip install -r requirements.txt
 python src/run_basket.py         # step 1
 python src/run_segmentation.py   # step 2
 python src/run_classification.py # step 3
+python src/run_online_retail.py  # step 4 (downloads 45 MB on first run, ~1 min)
 pytest -q
 ```
 
@@ -199,7 +277,7 @@ pytest -q
 - [x] Step 1 – Market basket analysis (Apriori from scratch, rules, statistical validation)
 - [x] Step 2 – Customer segmentation: RFM features + k-means from scratch, silhouette, stability, segment actions
 - [x] Step 3 – Classification: repeat-purchase prediction with a decision tree from scratch, CV, temporal validation, positive control
-- [ ] Step 4 – Apply the same pipeline to real transaction data (e.g. UCI *Online Retail II*) to compare with this synthetic sample
+- [x] Step 4 – Same pipeline on real transactions (UCI Online Retail II): strong rules, clear segments, AUC 0.76–0.78
 
 ---
 

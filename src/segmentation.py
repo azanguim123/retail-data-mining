@@ -87,20 +87,30 @@ def _relabel(result: KMeansResult) -> KMeansResult:
     return KMeansResult(mapping[result.labels], result.centers[order], result.inertia, result.n_iter)
 
 
-def silhouette(x: np.ndarray, labels: np.ndarray) -> float:
-    """Mean silhouette s = (b - a) / max(a, b) over all points (exact, O(n^2))."""
-    d = np.sqrt(((x[:, None, :] - x[None]) ** 2).sum(-1))
-    clusters = np.unique(labels)
+def silhouette(x: np.ndarray, labels: np.ndarray, chunk: int = 512) -> float:
+    """Mean silhouette s = (b - a) / max(a, b) over all points (exact, O(n^2) time).
+
+    Distances are computed by row blocks so memory stays O(chunk * n) for large datasets.
+    """
+    clusters, inverse = np.unique(labels, return_inverse=True)
     if len(clusters) < 2:
         return 0.0
+    onehot = np.eye(len(clusters))[inverse]           # n x c
+    sizes = onehot.sum(axis=0)
     scores = np.zeros(len(x))
-    for i in range(len(x)):
-        same = labels == labels[i]
-        if same.sum() == 1:
-            continue
-        a = d[i, same].sum() / (same.sum() - 1)
-        b = min(d[i, labels == c].mean() for c in clusters if c != labels[i])
-        scores[i] = (b - a) / max(a, b)
+    for start in range(0, len(x), chunk):
+        block = x[start:start + chunk]
+        d = np.sqrt(np.maximum(((block[:, None, :] - x[None]) ** 2).sum(-1), 0.0))
+        sums = d @ onehot                               # chunk x c: distance sums per cluster
+        own = inverse[start:start + chunk]
+        rows = np.arange(len(block))
+        own_size = sizes[own]
+        a = np.where(own_size > 1, sums[rows, own] / np.maximum(own_size - 1, 1), 0.0)
+        means = sums / sizes
+        means[rows, own] = np.inf
+        b = means.min(axis=1)
+        s = np.where(own_size > 1, (b - a) / np.maximum(a, b), 0.0)
+        scores[start:start + chunk] = s
     return float(scores.mean())
 
 

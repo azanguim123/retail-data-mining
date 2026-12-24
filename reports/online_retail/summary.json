@@ -1,0 +1,222 @@
+{
+  "period": [
+    "2009-12-01",
+    "2011-12-09"
+  ],
+  "cleaning": {
+    "raw rows": 1067371,
+    "duplicate rows (the two Excel sheets overlap in Dec 2010)": 34335,
+    "cancellations (invoice starting with C)": 19104,
+    "quantity <= 0 or price <= 0": 6019,
+    "non-product stock codes (postage, fees, adjustments)": 4575,
+    "clean rows": 1003338,
+    "rows without customer id (kept for baskets only)": 226761
+  },
+  "basket": {
+    "orders": 39516,
+    "items": 4724,
+    "median_items_per_order": 15.0,
+    "frequent_itemsets": 324,
+    "frequent_items": 266,
+    "max_itemset_size": 2,
+    "rules": 101,
+    "rule_lift_min": 2.9539418060338605,
+    "rule_lift_max": 24.428038799441065,
+    "pairs_tested": 35245,
+    "pairs_significant": 33454,
+    "pairs_significant_positive": 33389,
+    "pair_lift_median": 2.5370439583873137,
+    "pairs_lift_above_10": 150,
+    "top_rules": [
+      {
+        "antecedent_name": "Pink Regency Teacup And Saucer",
+        "consequent_name": "Green Regency Teacup And Sauc…",
+        "count": 864,
+        "confidence": 0.836,
+        "lift": 24.428
+      },
+      {
+        "antecedent_name": "Pink Regency Teacup And Saucer",
+        "consequent_name": "Roses Regency Teacup And Sauc…",
+        "count": 812,
+        "confidence": 0.786,
+        "lift": 21.813
+      },
+      {
+        "antecedent_name": "Green Regency Teacup And Sauc…",
+        "consequent_name": "Roses Regency Teacup And Sauc…",
+        "count": 1034,
+        "confidence": 0.764,
+        "lift": 21.207
+      },
+      {
+        "antecedent_name": "Alarm Clock Bakelike Green",
+        "consequent_name": "Alarm Clock Bakelike Red",
+        "count": 836,
+        "confidence": 0.657,
+        "lift": 19.039
+      },
+      {
+        "antecedent_name": "Dolly Girl Lunch Box",
+        "consequent_name": "Spaceboy Lunch Box",
+        "count": 829,
+        "confidence": 0.622,
+        "lift": 17.964
+      },
+      {
+        "antecedent_name": "Charlotte Bag Pink Polkadot",
+        "consequent_name": "Red Retrospot Charlotte Bag",
+        "count": 1077,
+        "confidence": 0.68,
+        "lift": 13.203
+      },
+      {
+        "antecedent_name": "Strawberry Charlotte Bag",
+        "consequent_name": "Red Retrospot Charlotte Bag",
+        "count": 896,
+        "confidence": 0.65,
+        "lift": 12.617
+      },
+      {
+        "antecedent_name": "Sweetheart Ceramic Trinket Box",
+        "consequent_name": "Strawberry Ceramic Trinket Box",
+        "count": 1109,
+        "confidence": 0.748,
+        "lift": 12.144
+      }
+    ]
+  },
+  "segmentation": {
+    "customers": 5852,
+    "silhouette_by_k": {
+      "2": 0.438,
+      "3": 0.348,
+      "4": 0.365,
+      "5": 0.343,
+      "6": 0.335,
+      "7": 0.304,
+      "8": 0.296
+    },
+    "stability_ari_min": 0.9990271373904214,
+    "profiles": [
+      {
+        "segment": "Champions",
+        "customers": 1180,
+        "share_customers": 0.202,
+        "recency_median": 16.0,
+        "frequency_median": 13.0,
+        "monetary_median": 4907.595,
+        "revenue_share": 0.733
+      },
+      {
+        "segment": "Recent active",
+        "customers": 1247,
+        "share_customers": 0.213,
+        "recency_median": 24.0,
+        "frequency_median": 3.0,
+        "monetary_median": 716.35,
+        "revenue_share": 0.061
+      },
+      {
+        "segment": "Fading",
+        "customers": 1457,
+        "share_customers": 0.249,
+        "recency_median": 181.0,
+        "frequency_median": 5.0,
+        "monetary_median": 1456.66,
+        "revenue_share": 0.169
+      },
+      {
+        "segment": "Lost / low value",
+        "customers": 1968,
+        "share_customers": 0.336,
+        "recency_median": 401.0,
+        "frequency_median": 1.0,
+        "monetary_median": 276.64,
+        "revenue_share": 0.037
+      }
+    ]
+  },
+  "classification": {
+    "train_customers": 3291,
+    "train_positive_rate": 0.5843208751139471,
+    "test_customers": 5220,
+    "test_positive_rate": 0.4298850574712644,
+    "cv_auc_by_depth": {
+      "1": 0.652,
+      "2": 0.685,
+      "3": 0.705,
+      "4": 0.706,
+      "5": 0.689,
+      "6": 0.685,
+      "7": 0.673
+    },
+    "depth": 4,
+    "results": [
+      {
+        "model": "Baseline: majority class",
+        "accuracy": 0.43,
+        "balanced_accuracy": 0.5,
+        "precision": 0.43,
+        "recall": 1.0,
+        "f1": 0.601,
+        "roc_auc": 0.5
+      },
+      {
+        "model": "Baseline: ordered in last 90 days",
+        "accuracy": 0.705,
+        "balanced_accuracy": 0.691,
+        "precision": 0.683,
+        "recall": 0.588,
+        "f1": 0.632,
+        "roc_auc": 0.762
+      },
+      {
+        "model": "Decision tree (from scratch, depth 4)",
+        "accuracy": 0.656,
+        "balanced_accuracy": 0.671,
+        "precision": 0.573,
+        "recall": 0.781,
+        "f1": 0.661,
+        "roc_auc": 0.763
+      },
+      {
+        "model": "Logistic regression (sklearn)",
+        "accuracy": 0.675,
+        "balanced_accuracy": 0.691,
+        "precision": 0.589,
+        "recall": 0.807,
+        "f1": 0.681,
+        "roc_auc": 0.771
+      },
+      {
+        "model": "Random forest (sklearn)",
+        "accuracy": 0.662,
+        "balanced_accuracy": 0.682,
+        "precision": 0.575,
+        "recall": 0.82,
+        "f1": 0.676,
+        "roc_auc": 0.781
+      },
+      {
+        "model": "Gradient boosting (sklearn)",
+        "accuracy": 0.661,
+        "balanced_accuracy": 0.676,
+        "precision": 0.578,
+        "recall": 0.783,
+        "f1": 0.665,
+        "roc_auc": 0.762
+      }
+    ],
+    "tree_importance": {
+      "orders_last_180d": 0.606,
+      "frequency": 0.117,
+      "monetary": 0.088,
+      "sales_last_180d": 0.068,
+      "n_sub_categories": 0.064,
+      "recency": 0.043,
+      "avg_order_value": 0.007,
+      "tenure": 0.006
+    }
+  }
+}

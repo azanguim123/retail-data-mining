@@ -17,10 +17,12 @@ NUMERIC = ["recency", "frequency", "monetary", "avg_order_value", "tenure",
 
 
 # ------------------------------------------------------------------ dataset
-def make_dataset(df: pd.DataFrame, cutoff: str, horizon_months: int = 6) -> pd.DataFrame:
+def make_dataset(df: pd.DataFrame, cutoff: str, horizon_months: int = 6,
+                 item_col: str = "Sub-Category") -> pd.DataFrame:
     """One row per customer seen up to `cutoff`; label = at least one order in the next window."""
     cut = pd.Timestamp(cutoff)
     end = cut + pd.DateOffset(months=horizon_months)
+    df = df.dropna(subset=["Customer ID"])
     past = df[df["Order Date"] <= cut]
     future = df[(df["Order Date"] > cut) & (df["Order Date"] <= end)]
     g = past.groupby("Customer ID")
@@ -35,10 +37,11 @@ def make_dataset(df: pd.DataFrame, cutoff: str, horizon_months: int = 6) -> pd.D
         "tenure": (cut - g["Order Date"].min()).dt.days,
         "orders_last_180d": recent["Order ID"].nunique(),
         "sales_last_180d": recent["Sales"].sum(),
-        "n_sub_categories": g["Sub-Category"].nunique(),
-        "segment": g["Segment"].first(),
+        "n_sub_categories": g[item_col].nunique(),
         "region": g["Region"].agg(lambda s: s.mode().iloc[0]),
     })
+    if "Segment" in past:
+        data["segment"] = g["Segment"].first()
     data[["orders_last_180d", "sales_last_180d"]] = data[["orders_last_180d", "sales_last_180d"]].fillna(0)
     data["target"] = data.index.isin(future["Customer ID"].unique()).astype(int)
     return data
@@ -46,8 +49,8 @@ def make_dataset(df: pd.DataFrame, cutoff: str, horizon_months: int = 6) -> pd.D
 
 def feature_matrix(data: pd.DataFrame, columns: Optional[List[str]] = None) -> pd.DataFrame:
     """Numeric features + one-hot segment/region, aligned on `columns` when given (test set)."""
-    x = pd.concat([data[NUMERIC].astype(float),
-                   pd.get_dummies(data[["segment", "region"]], dtype=float)], axis=1)
+    categorical = [c for c in ("segment", "region") if c in data]
+    x = pd.concat([data[NUMERIC].astype(float), pd.get_dummies(data[categorical], dtype=float)], axis=1)
     if columns is not None:
         x = x.reindex(columns=columns, fill_value=0.0)
     return x

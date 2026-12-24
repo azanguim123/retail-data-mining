@@ -4,3 +4,6 @@ __pycache__/
 .pytest_cache/
 .DS_Store
 .env
+
+# downloaded data (UCI Online Retail II, re-downloaded by src/datasets.py)
+data/raw/

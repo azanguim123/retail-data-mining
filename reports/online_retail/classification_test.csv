@@ -1,0 +1,7 @@
+model,accuracy,balanced_accuracy,precision,recall,f1,roc_auc
+Baseline: majority class,0.4299,0.5,0.4299,1.0,0.6013,0.5
+Baseline: ordered in last 90 days,0.7054,0.6909,0.6827,0.5878,0.6317,0.7618
+"Decision tree (from scratch, depth 4)",0.6561,0.6715,0.5735,0.7807,0.6613,0.7627
+Logistic regression (sklearn),0.6751,0.6913,0.5891,0.807,0.6811,0.7709
+Random forest (sklearn),0.6625,0.6819,0.5753,0.8204,0.6763,0.7807
+Gradient boosting (sklearn),0.6609,0.6759,0.578,0.7825,0.6649,0.7617
