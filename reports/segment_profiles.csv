@@ -1,0 +1,5 @@
+segment,customers,share_customers,recency_median,frequency_median,monetary_median,revenue_share,action
+Champions,233,0.2938,72.0,9.0,3983.642,0.5059,"Loyalty programme, early access, account manager for the biggest accounts"
+Recent active,199,0.2509,20.0,7.0,2254.285,0.2355,"Onboarding to a second category, cross-sell popular add-ons, ask for reviews"
+Fading,274,0.3455,152.5,5.0,1574.759,0.2415,Win-back campaign before they lapse: reminder + time-limited offer
+Lost / low value,87,0.1097,300.0,2.0,320.54,0.0172,Low-cost reactivation e-mail only; do not spend sales time

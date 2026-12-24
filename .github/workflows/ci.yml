@@ -18,3 +18,5 @@ jobs:
         run: pytest -q
       - name: Full analysis runs end to end
         run: python src/run_basket.py
+      - name: Segmentation runs end to end
+        run: python src/run_segmentation.py

@@ -1,19 +1,20 @@
-# 🛒 Retail Data Mining – Market Basket Analysis
+# 🛒 Retail Data Mining – Market Basket Analysis & Customer Segmentation
 
 [![CI](https://github.com/azanguim123/retail-data-mining/actions/workflows/ci.yml/badge.svg)](https://github.com/azanguim123/retail-data-mining/actions/workflows/ci.yml)
 
 Data mining on the **Superstore** orders (9,800 order lines, 4,922 orders, 17 sub-categories, 2015–2018),
 the same real dataset as my [sales-analytics-dashboard](https://github.com/azanguim123/sales-analytics-dashboard).
 
-**Question:** which product sub-categories are bought together, and can that drive cross-selling?
+| Step | Question | Method |
+|---|---|---|
+| 1 – Market basket | Which sub-categories are bought together? Can that drive cross-selling? | Apriori from scratch → association rules → χ² test per pair + Benjamini–Hochberg correction |
+| 2 – Segmentation | Which groups of customers should marketing treat differently? | RFM features → k-means from scratch (k-means++) → silhouette, stability (ARI), comparison with RFM scores |
 
-**Method:** Apriori implemented from scratch → association rules (support, confidence, lift, leverage) →
-**statistical check** of every pair (χ² test of independence + Benjamini–Hochberg correction), because a rule
-with a nice confidence is not evidence of an association.
+The algorithms are written from scratch (NumPy / pandas only) and tested against brute force and hand-computed values.
 
 ---
 
-## 🔍 Results
+## 🔍 Step 1 – Market basket analysis
 
 | | |
 |---|---|
@@ -49,6 +50,38 @@ with a nice confidence is not evidence of an association.
 
 ---
 
+## 👥 Step 2 – Customer segmentation (RFM + k-means)
+
+Each of the 793 customers is described by **Recency** (days since last order), **Frequency** (orders) and
+**Monetary** value (total sales). The features are log-transformed (long right tails) and standardised, then
+clustered with k-means (k-means++ initialisation, 10 restarts).
+
+| Segment | Customers | Median recency | Median orders | Median sales | Revenue share | Action |
+|---|---|---|---|---|---|---|
+| **Champions** | 233 (29 %) | 72 days | 9 | 3,984 $ | **51 %** | Loyalty programme, early access, account manager for the biggest accounts |
+| **Recent active** | 199 (25 %) | 20 days | 7 | 2,254 $ | 24 % | Second-category onboarding, cross-sell popular add-ons, ask for reviews |
+| **Fading** | 274 (35 %) | 153 days | 5 | 1,575 $ | 24 % | Win-back campaign before they lapse: reminder + time-limited offer |
+| **Lost / low value** | 87 (11 %) | 300 days | 2 | 321 $ | 2 % | Low-cost reactivation e-mail only |
+
+**How reliable is it?**
+
+- **Choice of k:** the silhouette is highest for k = 2 (0.35, a trivial good/bad split) and flat at ≈ 0.25 for
+  k = 3–5. k = 4 is kept because it gives segments marketing can act on. A silhouette of 0.25 means the customers
+  form a **continuum**: the segments are useful zones of it, not natural, sharply separated groups.
+- **Stability:** re-running with 5 other random seeds gives the same partition (adjusted Rand index 0.97–0.99).
+- **Consistency with rule-based RFM:** 198 of the 199 "Recent active" customers have a recency quintile score
+  of 4–5; 50 of the 87 "Lost" customers have the lowest score.
+- **Business reading:** 29 % of customers bring half of the revenue, and the **Fading** segment (35 % of customers,
+  24 % of revenue) is the main lever: it is large, still valuable and slipping away.
+
+<p align="center">
+  <img src="reports/figures/segment_profiles.png" width="900"/>
+  <img src="reports/figures/segment_scatter.png" width="900"/>
+  <img src="reports/figures/choose_k.png" width="700"/>
+</p>
+
+---
+
 ## 🧠 Concepts
 
 | Metric | Meaning |
@@ -58,10 +91,13 @@ with a nice confidence is not evidence of an association.
 | Lift | confidence / support(C): 1 = independent, > 1 = bought together more than chance |
 | Leverage | support(A ∪ C) − support(A)·support(C) |
 | q-value | p-value of the χ² test adjusted for the 136 pairs tested (Benjamini–Hochberg, FDR 5 %) |
+| k-means | alternates assigning each point to its nearest center and moving centers to the mean of their points |
+| Silhouette | (b − a) / max(a, b): a = mean distance to own cluster, b = to the nearest other cluster; 1 = perfect, 0 = overlapping |
+| Adjusted Rand index | agreement of two partitions corrected for chance (1 = identical) |
 
 Apriori keeps the search small with the *downward-closure* property: every subset of a frequent itemset is
 frequent, so a candidate k-itemset is counted only if all its (k−1)-subsets are frequent.
-Reference: J. Cleve, *Data Mining* (De Gruyter), ch. 7 Assoziationsanalyse and ch. 9 Bewertung.
+Reference: J. Cleve, *Data Mining* (De Gruyter), ch. 6 Cluster-Analyse, ch. 7 Assoziationsanalyse, ch. 9 Bewertung.
 
 ---
 
@@ -72,13 +108,14 @@ retail-data-mining/
 ├── data/superstore.csv          # raw dataset (public Superstore sample)
 ├── src/
 │   ├── basket.py                # transactions, Apriori, rules, χ² + BH tests, lift matrix
-│   └── run_basket.py            # runs the analysis, writes reports/ and figures
+│   ├── run_basket.py            # step 1: writes reports/ and figures
+│   ├── segmentation.py          # RFM, k-means++, silhouette, ARI, segment profiles and names
+│   └── run_segmentation.py      # step 2: writes reports/ and figures
 ├── reports/
-│   ├── frequent_itemsets.csv
-│   ├── association_rules.csv
-│   ├── pair_tests.csv
-│   └── figures/                 # lift heatmap, top rules, item support
-├── tests/test_basket.py         # Apriori vs brute force, metrics by hand, χ², BH
+│   ├── frequent_itemsets.csv, association_rules.csv, pair_tests.csv
+│   ├── customer_segments.csv, segment_profiles.csv, choose_k.csv
+│   └── figures/
+├── tests/                       # Apriori vs brute force, χ², BH, k-means on known blobs, silhouette/ARI by hand
 └── requirements.txt
 ```
 
@@ -88,14 +125,15 @@ retail-data-mining/
 git clone https://github.com/azanguim123/retail-data-mining
 cd retail-data-mining
 pip install -r requirements.txt
-python src/run_basket.py     # prints the summary, writes reports/
+python src/run_basket.py         # step 1
+python src/run_segmentation.py   # step 2
 pytest -q
 ```
 
 ## 🗺️ Roadmap
 
 - [x] Step 1 – Market basket analysis (Apriori from scratch, rules, statistical validation)
-- [ ] Step 2 – Customer segmentation: RFM features + k-means clustering, segment profiles
+- [x] Step 2 – Customer segmentation: RFM features + k-means from scratch, silhouette, stability, segment actions
 - [ ] Step 3 – Classification: predict repeat purchase of a segment with a decision tree, evaluation (cross-validation, confusion matrix)
 
 ---
