@@ -1,0 +1,68 @@
+itemset,size,support
+"Binders",1,0.26229
+"Paper",1,0.23629
+"Furnishings",1,0.17371
+"Phones",1,0.16315
+"Storage",1,0.15522
+"Art",1,0.14628
+"Accessories",1,0.14262
+"Chairs",1,0.11499
+"Appliances",1,0.09021
+"Labels",1,0.06908
+"Tables",1,0.06136
+"Binders, Paper",2,0.05425
+"Envelopes",1,0.04937
+"Bookcases",1,0.04510
+"Fasteners",1,0.04307
+"Binders, Storage",2,0.03962
+"Binders, Phones",2,0.03962
+"Binders, Furnishings",2,0.03860
+"Supplies",1,0.03677
+"Paper, Storage",2,0.03535
+"Paper, Phones",2,0.03434
+"Furnishings, Paper",2,0.03393
+"Accessories, Binders",2,0.03230
+"Accessories, Paper",2,0.03048
+"Art, Binders",2,0.02966
+"Art, Paper",2,0.02946
+"Furnishings, Phones",2,0.02926
+"Furnishings, Storage",2,0.02702
+"Chairs, Paper",2,0.02621
+"Appliances, Binders",2,0.02560
+"Art, Phones",2,0.02479
+"Binders, Chairs",2,0.02336
+"Phones, Storage",2,0.02316
+"Accessories, Phones",2,0.02296
+"Machines",1,0.02275
+"Accessories, Furnishings",2,0.02255
+"Appliances, Paper",2,0.02194
+"Accessories, Storage",2,0.02072
+"Art, Storage",2,0.01991
+"Art, Furnishings",2,0.01991
+"Chairs, Furnishings",2,0.01971
+"Accessories, Art",2,0.01808
+"Chairs, Phones",2,0.01768
+"Chairs, Storage",2,0.01686
+"Art, Chairs",2,0.01646
+"Binders, Labels",2,0.01646
+"Appliances, Furnishings",2,0.01605
+"Labels, Paper",2,0.01585
+"Appliances, Phones",2,0.01544
+"Binders, Tables",2,0.01422
+"Copiers",1,0.01341
+"Accessories, Chairs",2,0.01260
+"Binders, Fasteners",2,0.01239
+"Labels, Storage",2,0.01199
+"Accessories, Appliances",2,0.01199
+"Appliances, Art",2,0.01199
+"Fasteners, Paper",2,0.01158
+"Labels, Phones",2,0.01158
+"Envelopes, Paper",2,0.01138
+"Binders, Bookcases",2,0.01117
+"Furnishings, Labels",2,0.01117
+"Appliances, Storage",2,0.01097
+"Binders, Envelopes",2,0.01077
+"Paper, Tables",2,0.01077
+"Binders, Paper, Phones",3,0.01077
+"Phones, Tables",2,0.01056
+"Binders, Paper, Storage",3,0.01056
