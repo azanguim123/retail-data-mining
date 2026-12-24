@@ -1,0 +1,8 @@
+IF tenure <= 96.5 THEN P(repeat) = 22%  (n = 37)
+IF tenure > 96.5 THEN P(repeat) = 44%  (n = 693)
+
+Positive control tree (synthetic recency label):
+IF recency <= 120.0 AND sales_last_180d <= 6.5 THEN P(repeat) = 55%  (n = 11)
+IF recency <= 120.0 AND sales_last_180d > 6.5 THEN P(repeat) = 92%  (n = 378)
+IF recency > 120.0 AND recency <= 143.5 THEN P(repeat) = 36%  (n = 22)
+IF recency > 120.0 AND recency > 143.5 THEN P(repeat) = 6%  (n = 319)
