@@ -1,6 +1,9 @@
 # 🛒 Retail Data Mining – Market Basket, Customer Segmentation & Repeat-Purchase Prediction
 
 [![CI](https://github.com/azanguim123/retail-data-mining/actions/workflows/ci.yml/badge.svg)](https://github.com/azanguim123/retail-data-mining/actions/workflows/ci.yml)
+[![Open in Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://retail-data-mining-bysjs3xrtfhnapmiufe7mn.streamlit.app/)
+
+**▶ Live demo: [explore the rules, segments and models online](https://retail-data-mining-bysjs3xrtfhnapmiufe7mn.streamlit.app/)** – no installation needed.
 
 Data mining on the **Superstore** orders (9,800 order lines, 4,922 orders, 17 sub-categories, 2015–2018),
 the same real dataset as my [sales-analytics-dashboard](https://github.com/azanguim123/sales-analytics-dashboard).
@@ -217,6 +220,8 @@ redistributed in this repository.*
 `streamlit_app.py` lets anyone browse the results of steps 1–4 for both datasets, with no download and no
 retraining: it reads only the CSV/JSON reports committed in `reports/`.
 
+**Live:** https://retail-data-mining-bysjs3xrtfhnapmiufe7mn.streamlit.app/
+
 | View | What you can do |
 |---|---|
 | Market basket | pick any frequent product (or sub-category) and see what is bought with it: orders with both, expected count, lift, q-value; filter the association rules by lift and confidence |
@@ -237,8 +242,8 @@ streamlit run streamlit_app.py
   <img src="reports/figures/app_segments.png" width="820"/>
 </p>
 
-To put it online: on [Streamlit Community Cloud](https://share.streamlit.io), choose *Create app* → this
-repository, branch `main`, file `streamlit_app.py`. `requirements.txt` already lists everything it needs.
+It is deployed on [Streamlit Community Cloud](https://share.streamlit.io) from this repository
+(branch `main`, file `streamlit_app.py`) and redeploys on every push.
 
 ---
 
@@ -314,7 +319,7 @@ pytest -q
 - [x] Step 3 – Classification: repeat-purchase prediction with a decision tree from scratch, CV, temporal validation, positive control
 - [x] Step 4 – Same pipeline on real transactions (UCI Online Retail II): strong rules, clear segments, AUC 0.76–0.78
 - [x] Step 5 – Streamlit explorer of the results (both datasets, shareable URLs, tested with AppTest)
-- [ ] Deploy the app on Streamlit Community Cloud and link it here
+- [x] App deployed on Streamlit Community Cloud: https://retail-data-mining-bysjs3xrtfhnapmiufe7mn.streamlit.app/
 
 ---
 
